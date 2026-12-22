@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="__CSRF_TOKEN__">
+  <title>youtube3 UI</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>youtube3 <span>UI</span></h1>
+    <label class="field">Channel
+      <select id="profile" title="The saved login that account actions use"></select>
+    </label>
+    <label class="field grow">Folder
+      <input id="folder" type="text" spellcheck="false" autocomplete="off"
+             title="Where downloads and exports are saved">
+    </label>
+    <button id="browse" type="button">Browse…</button>
+    <ul id="tools" class="pills" aria-label="Installed tools"></ul>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="download" aria-selected="true">Download</button>
+    <button type="button" role="tab" data-tab="library">Library</button>
+    <button type="button" role="tab" data-tab="files">Files</button>
+    <button type="button" role="tab" data-tab="account">Account</button>
+  </nav>
+
+  <p id="notice" class="notice" role="alert" hidden></p>
+
+  <main>
+    <div class="panes">
+      <section id="tab-download" class="pane" role="tabpanel">
+        <form id="download-form" class="card">
+          <fieldset class="modes">
+            <legend>What to download</legend>
+            <label><input type="radio" name="mode" value="video" checked> Video</label>
+            <label><input type="radio" name="mode" value="playlist"> Playlist</label>
+            <label><input type="radio" name="mode" value="subtitles"> Subtitles</label>
+            <label><input type="radio" name="mode" value="formats"> Formats</label>
+          </fieldset>
+
+          <label class="field" data-when="subtitles">Subtitles of
+            <select name="source">
+              <option value="video">One video</option>
+              <option value="likes">My likes (the selected channel)</option>
+              <option value="export">A likes export file</option>
+              <option value="channel">A channel's public uploads</option>
+              <option value="my_channel">My channel's uploads</option>
+            </select>
+          </label>
+          <label class="field" data-when="video formats subtitles:video">Video URL or ID
+            <input name="video" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field" data-when="playlist">Playlist URL or ID
+            <input name="playlist" placeholder="https://www.youtube.com/playlist?list=…" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="row" data-when="playlist">
+            <label class="field">First position
+              <input name="start" type="number" min="1" value="1">
+            </label>
+            <label class="field">Last position
+              <input name="end" type="number" min="1" placeholder="to the end">
+            </label>
+          </div>
+
+          <label class="field" data-when="subtitles:export">Likes export file
+            <input name="export" placeholder="/path/to/liked.json" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field" data-when="subtitles:channel">Channel
+            <input name="channel" placeholder="@handle or UC…" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="row" data-when="subtitles:likes subtitles:export subtitles:channel subtitles:my_channel">
+            <label class="field">From (UTC, included)
+              <input name="after" type="date">
+            </label>
+            <label class="field">Until (UTC, excluded)
+              <input name="before" type="date">
+            </label>
+            <label class="field" data-when="subtitles:likes subtitles:export">Only channel ID
+              <input name="only_channel" placeholder="UC…" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
+          <div class="row" data-when="subtitles">
+            <label class="field grow">Languages
+              <input name="languages" placeholder="de,en" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="check"><input name="auto_captions" type="checkbox"> Allow automatic captions</label>
+          </div>
+
+          <details class="options" data-when="video playlist subtitles formats">
+            <summary>Options</summary>
+            <fieldset data-when="video playlist">
+              <legend>Media</legend>
+              <div class="row">
+                <label class="field">Quality
+                  <select name="quality">
+                    <option value="">Best available</option>
+                    <option value="2160">2160p</option>
+                    <option value="1440">1440p</option>
+                    <option value="1080">1080p</option>
+                    <option value="720">720p</option>
+                    <option value="480">480p</option>
+                    <option value="360">360p</option>
+                    <option value="240">240p</option>
+                  </select>
+                </label>
+                <label class="check"><input name="audio_only" type="checkbox"> Audio only</label>
+                <label class="field">Audio format
+                  <select name="audio_format">
+                    <option value="">Native</option>
+                    <option value="mp3">mp3</option>
+                    <option value="m4a">m4a</option>
+                    <option value="opus">opus</option>
+                    <option value="flac">flac</option>
+                    <option value="wav">wav</option>
+                  </select>
+                </label>
+              </div>
+              <div class="row">
+                <label class="field grow">Exact format ID
+                  <input name="format_id" placeholder="137+140, from the Formats list" autocomplete="off" spellcheck="false">
+                </label>
+                <label class="field grow">Subtitle languages
+                  <input name="subtitles" placeholder="en,de" autocomplete="off" spellcheck="false">
+                </label>
+              </div>
+              <div class="row">
+                <label class="check"><input name="auto_subtitles" type="checkbox"> Allow automatic subtitles</label>
+                <label class="check"><input name="write_metadata" type="checkbox"> Save metadata JSON</label>
+                <label class="check"><input name="write_thumbnail" type="checkbox"> Save thumbnail</label>
+              </div>
+            </fieldset>
+            <fieldset data-when="video playlist subtitles">
+              <legend>Transfer</legend>
+              <div class="row">
+                <label class="field">Speed limit
+                  <input name="limit_rate" placeholder="2M" autocomplete="off" spellcheck="false">
+                </label>
+                <label class="field">Retries
+                  <input name="retries" type="number" min="0" placeholder="default">
+                </label>
+                <label class="field">Fragment retries
+                  <input name="fragment_retries" type="number" min="0" placeholder="default">
+                </label>
+                <label class="field">Pause between videos (s)
+                  <input name="sleep_interval" type="number" min="0" value="5">
+                </label>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Cookies (optional)</legend>
+              <div class="row">
+                <label class="field">Use
+                  <select name="access_mode">
+                    <option value="none">No cookies</option>
+                    <option value="file">A cookie file</option>
+                    <option value="browser">A browser's cookies</option>
+                  </select>
+                </label>
+                <label class="field grow" data-when="access:file">Cookie file
+                  <input name="cookies" placeholder="/path/to/cookies.txt" autocomplete="off" spellcheck="false">
+                </label>
+                <label class="field" data-when="access:browser">Browser
+                  <select name="browser">
+                    <option value="firefox">Firefox</option>
+                    <option value="chrome">Chrome</option>
+                    <option value="chromium">Chromium</option>
+                    <option value="brave">Brave</option>
+                    <option value="edge">Edge</option>
+                    <option value="opera">Opera</option>
+                    <option value="safari">Safari</option>
+                    <option value="vivaldi">Vivaldi</option>
+                    <option value="whale">Whale</option>
+                  </select>
+                </label>
+                <label class="field grow" data-when="access:browser">Browser profile
+                  <input name="browser_profile" placeholder="default" autocomplete="off" spellcheck="false">
+                </label>
+              </div>
+            </fieldset>
+          </details>
+
+          <div class="actions">
+            <button id="go" type="submit" class="primary">Download</button>
+            <button id="preview" type="submit" data-when="video">Preview</button>
+          </div>
+          <p id="saves-to" class="hint"></p>
+        </form>
+      </section>
+
+      <section id="tab-library" class="pane" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Liked videos</h2>
+          <p>Exports every like of the selected channel to <code>liked-&lt;profile&gt;.json</code> in the folder.
+            The result offers to build one web page from it.</p>
+          <button id="export-likes" type="button" class="primary">Export likes</button>
+        </div>
+        <div class="card">
+          <h2>My channel</h2>
+          <p>Lists every video uploaded to the selected channel, private and unlisted included, and saves
+            <code>channel-&lt;profile&gt;.json</code> in the folder.</p>
+          <button id="channel-videos" type="button" class="primary">List videos</button>
+        </div>
+        <div class="card">
+          <h2>Playlist</h2>
+          <form id="playlist-form" class="row">
+            <label class="field grow">Playlist ID
+              <input name="playlist" placeholder="PL…" autocomplete="off" spellcheck="false">
+            </label>
+            <button type="submit" class="primary">Show videos</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Subscriptions</h2>
+          <p>Lists the channels the selected channel is subscribed to.</p>
+          <button id="subscriptions" type="button" class="primary">List subscriptions</button>
+        </div>
+        <div class="card">
+          <h2>Video check</h2>
+          <form id="verify-form" class="row">
+            <label class="field grow">Video ID
+              <input name="video" placeholder="dQw4w9WgXcQ" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="field">Country
+              <input name="country" value="DE" maxlength="2" size="4" autocomplete="off" spellcheck="false">
+            </label>
+            <button type="submit" class="primary">Check</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-files" class="pane" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Folder</h2>
+          <p>Downloads and exports are saved in the folder shown here. Open a folder to make it the current one.</p>
+          <div class="row">
+            <label class="field grow">Path
+              <input id="files-path" type="text" spellcheck="false" autocomplete="off">
+            </label>
+            <button id="files-go" type="button">Go</button>
+            <button id="files-up" type="button">Up</button>
+            <button id="files-refresh" type="button">Refresh</button>
+          </div>
+          <div id="files"></div>
+        </div>
+      </section>
+
+      <section id="tab-account" class="pane" role="tabpanel" hidden>
+        <div class="card">
+          <h2>OAuth client secrets</h2>
+          <p id="secrets-status"></p>
+          <form id="secrets-form" class="row">
+            <label class="field grow">Client secrets file
+              <input name="source" placeholder="/path/to/client_secret_….json" autocomplete="off" spellcheck="false">
+            </label>
+            <button type="submit" class="primary">Install</button>
+          </form>
+          <p class="hint">Create a Desktop app OAuth client in the Google Cloud console, enable the YouTube Data API v3,
+            and download its client secrets file.</p>
+        </div>
+        <div class="card">
+          <h2>Channel profiles</h2>
+          <p>Each profile is one saved login for one channel or brand account. Logging in opens your browser to choose
+            the account.</p>
+          <div id="profiles"></div>
+          <form id="login-form" class="row">
+            <label class="field grow">Profile name
+              <input name="profile" placeholder="lowercase letters, digits, - or _" autocomplete="off" spellcheck="false">
+            </label>
+            <button type="submit" class="primary">Log in</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Requirements</h2>
+          <ul id="requirements"></ul>
+        </div>
+      </section>
+    </div>
+
+    <aside class="activity" aria-label="Activity">
+      <h2>Activity</h2>
+      <p id="no-jobs" class="hint">Nothing has run yet.</p>
+      <div id="jobs"></div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
