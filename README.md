@@ -19,7 +19,7 @@ python3 -m venv .venv
 .venv/bin/youtube3-ui
 ```
 
-The command prints the address (`http://127.0.0.1:8765`) and opens it in your browser. To use a
+The command prints the address (`http://127.0.0.1:8767`) and opens it in your browser. To use a
 checkout of the library instead of the published one, install that first:
 
 ```bash
@@ -31,7 +31,7 @@ already has `youtube3[download]`.
 
 | option | meaning |
 |---|---|
-| `--port PORT` | local port (default `8765`; `0` picks a free one) |
+| `--port PORT` | local port (default `8767`; `0` picks a free one) |
 | `--client-secrets FILE` | OAuth client secrets (default: where `youtube3 setup` puts them) |
 | `--no-browser` | do not open the UI in a browser |
 | `--verbose` | log every HTTP request |

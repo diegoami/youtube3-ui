@@ -7,7 +7,7 @@ from pathlib import Path
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="youtube3-ui", description="A local web UI for the youtube3 library.")
-    parser.add_argument("--port", type=int, default=8765,
+    parser.add_argument("--port", type=int, default=8767,
                         help="local port (default: %(default)s; 0 picks a free one)")
     parser.add_argument("--client-secrets", type=Path,
                         help="OAuth client secrets file (default: where the youtube3 command keeps it)")
