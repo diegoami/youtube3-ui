@@ -7,6 +7,12 @@ and playlists — without remembering command-line options.
 It is a thin front end: every action calls the library, and the library's own previews, dry runs
 and reports are what you see.
 
+## Status
+
+Work in progress. The Library actions (likes export, channel videos, playlists,
+subscriptions) and the batch downloads of playlists and subtitles have not been
+run against a real account yet; expect rough edges.
+
 ## Install and run
 
 Python 3.11 or newer. The UI needs the library with its download extra, FFmpeg and ffprobe to
